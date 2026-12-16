@@ -115,7 +115,10 @@ export async function POST(req: Request) {
          ${String(body.asin || '')},${String(source[0].ean || '')},'shortlisted','CONSIDER',
          ${caseQty},${Math.round(unitCost * caseQty * 100) / 100},${amazonPackQty},${notes})
       ON CONFLICT (supplier,supplier_offer_id) DO UPDATE
-        SET status='shortlisted',decision='CONSIDER',updated_at=now(),notes=EXCLUDED.notes
+        SET identity_id=EXCLUDED.identity_id,product=EXCLUDED.product,asin=EXCLUDED.asin,ean=EXCLUDED.ean,
+            status='shortlisted',decision='CONSIDER',case_qty=EXCLUDED.case_qty,case_cost=EXCLUDED.case_cost,
+            amazon_pack_qty=EXCLUDED.amazon_pack_qty,sell_price=NULL,profit_per_sale=NULL,roi=NULL,margin=NULL,case_profit=NULL,
+            updated_at=now(),notes=EXCLUDED.notes
         WHERE buying_opportunities.status='archived'
       RETURNING id,identity_id,supplier,supplier_offer_id,product,asin,ean,status,decision,
                 case_qty,case_cost,amazon_pack_qty,sell_price,notes
