@@ -1,47 +1,31 @@
 # Source Stack
 
-**Know before you buy.**
+**FIND IT. SOURCE IT. KNOW THE NUMBERS.**
 
-Source Stack is a purchasing-intelligence prototype for UK resellers and small wholesale businesses. It helps users analyse an opportunity before committing capital, apply personal buying rules, remember product/EAN history, review wholesale catalogues, record purchases, and compare expected economics with actual outcomes.
+Source Stack is a private buying-intelligence workspace for UK resellers. It brings supplier discovery, product identity review, buying economics and purchase tracking into one workflow.
 
-## Current build â€” V1.2
+## Core workflow
 
-- Product analysis with profit, ROI, margin, capital and revenue calculations
-- BUY / TEST BUY / CONSIDER / WALK AWAY decision engine
-- Configurable buying rules and monthly buying budget
-- Selling-price source/confidence, including UNVERIFIED manual estimates
-- Stock Memory and repeat-EAN recognition
-- Opportunity lifecycle: Analysed â†’ Purchased/Selling â†’ Completed
-- Expected-vs-actual purchase outcomes
-- Portfolio purchasing intelligence and purchase history
-- Wholesale catalogue prototype: upload, map, review, analyse, shortlist and order-builder concepts
-- Supplier intelligence views
+1. Find a product in saved supplier catalogues.
+2. Verify the exact brand, variant, size, barcode, Amazon listing and sell pack.
+3. Check the current supplier quote, VAT basis, carriage, minimum order and availability.
+4. Check current Amazon selling price, fees, demand, competition, account eligibility and expiry requirements.
+5. Apply the buying rules and available-cash limits before deciding.
+6. Record an order after it has actually been placed, then track selling and completed outcomes.
 
-## Tech
+Source Stack does not place supplier orders or approve a purchase solely from a fuzzy product match.
 
-- Next.js App Router
-- React + TypeScript
-- Tailwind CSS
-- Lucide icons
-- pnpm
+## Current build
 
-## Run locally
+- Supplier catalogue collection and change history
+- EAN/UPC and Amazon identity review with protected verified matches
+- Buyer search with single-source leads and match explanations
+- Buying Desk with FBA/FBM comparisons, cost assumptions, evidence expiry and budget controls
+- BUY / TEST BUY / CONSIDER / WALK AWAY decision framework
+- Database-backed opportunity and purchase lifecycle
+- Mobile barcode scanner
+- Supplier sync safeguards for partial or failed collections
 
-```bash
-pnpm install
-pnpm dev
-```
+## Operational launch warning
 
-Then open `http://localhost:3000`.
-
-## Deploy
-
-The project is designed for GitHub â†’ Vercel deployment.
-
-## Status
-
-This is an early product prototype. Some catalogue and supplier records are demo data. Demo information must not be treated as verified marketplace or supplier data.
-
-## Commercial code
-
-No open-source licence is granted at this stage. All rights are reserved by the repository owner unless a licence is added later.
+The production database has saved supplier records, but catalogue freshness must be checked before every buying¶»§q«^
