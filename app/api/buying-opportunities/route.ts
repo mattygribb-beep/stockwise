@@ -143,9 +143,10 @@ export async function PATCH(req: Request) {
     const status = String(body.status || '').toLowerCase()
     const allowed = new Set(['shortlisted','analysed','purchased','selling','completed','archived'])
     const hasActualSell = Object.prototype.hasOwnProperty.call(body, 'actualSell')
+    const clearActualSell = hasActualSell && (body.actualSell === null || body.actualSell === '')
     const actualSell = Number(body.actualSell)
     if (!Number.isInteger(id) || id < 1 || (body.status !== undefined && !allowed.has(status)) ||
-        (hasActualSell && (!Number.isFinite(actualSell) || actualSell <= 0))) {
+        (hasActualSell && !clearActualSell && (!Number.isFinite(actualSell) || actualSell <= 0))) {
       return NextResponse.json({ ok: false, error: 'Invalid opportunity update.' }, { status: 400 })
     }
 
@@ -153,7 +154,12 @@ export async function PATCH(req: Request) {
     const current = await sql`SELECT notes FROM buying_opportunities WHERE id=${id} LIMIT 1`
     if (!current.length) return NextResponse.json({ ok: false, error: 'Opportunity not found.' }, { status: 404 })
     const notes = parseNotes(current[0].notes)
-    if (hasActualSell) notes.actualSell = Math.round(actualSell * 100) / 100
+    if (clearActualSell) delete notes.actualSell
+    else if (hasActualSell) notes.actualSell = Math.round(actualSell * 100) / 100
+    const saleValue = clearActualSell ? 0 : hasActualSell ? actualSell : Number(notes.actualSell)
+    if (status === 'completed' && !(saleValue > 0)) {
+      return NextResponse.json({ ok: false, error: 'Enter the actual sale price before completing this outcome.' }, { status: 400 })
+    }
     const nextStatus = body.status === undefined ? null : status
     const rows = await sql`
       UPDATE buying_opportunities
