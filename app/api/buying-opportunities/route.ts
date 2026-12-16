@@ -79,7 +79,7 @@ export async function POST(req: Request) {
 
     const sql = getSql()
     const source = await sql`
-      SELECT s.name AS supplier,o.supplier_product_id,o.product,o.case_qty,o.ean,pio.identity_id
+      SELECT s.name AS supplier,o.supplier_product_id,o.product,o.case_qty,o.ean,pio.identity_id,pio.match_status AS identity_match_status
       FROM suppliers s
       JOIN supplier_offers o ON o.supplier_id=s.id
       LEFT JOIN product_identity_offers pio
@@ -102,8 +102,9 @@ export async function POST(req: Request) {
     }
 
     const notes = JSON.stringify({
-      identityStatus: String(body.identityStatus || 'UNVERIFIED'),
+      identityStatus: source[0].identity_match_status === 'verified' ? 'VERIFIED' : source[0].identity_match_status === 'confirmed' ? 'CONFIRMED' : 'UNVERIFIED',
       finnStatus: 'NOT READY',
+      amazonPackQtyConfirmed: false,
       source: 'Buyer shortlist',
     })
     const inserted = await sql`
@@ -151,13 +152,14 @@ export async function PATCH(req: Request) {
     }
 
     const sql = getSql()
-    const current = await sql`SELECT notes FROM buying_opportunities WHERE id=${id} LIMIT 1`
+    const current = await sql`SELECT notes,status FROM buying_opportunities WHERE id=${id} LIMIT 1`
     if (!current.length) return NextResponse.json({ ok: false, error: 'Opportunity not found.' }, { status: 404 })
     const notes = parseNotes(current[0].notes)
     if (clearActualSell) delete notes.actualSell
     else if (hasActualSell) notes.actualSell = Math.round(actualSell * 100) / 100
     const saleValue = clearActualSell ? 0 : hasActualSell ? actualSell : Number(notes.actualSell)
-    if (status === 'completed' && !(saleValue > 0)) {
+    const resultingStatus = body.status === undefined ? String(current[0].status || '') : status
+    if (resultingStatus === 'completed' && !(saleValue > 0)) {
       return NextResponse.json({ ok: false, error: 'Enter the actual sale price before completing this outcome.' }, { status: 400 })
     }
     const nextStatus = body.status === undefined ? null : status
